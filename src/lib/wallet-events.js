@@ -6,7 +6,7 @@ export function createWalletEventHandlers({
   targetChainId,
   setWalletAccount,
   setWalletVerified,
-  setWalletBusy,
+  setConnectionBusy,
   setWalletMessage,
 }) {
   const handleAccountsChanged = (accounts) => {
@@ -18,7 +18,7 @@ export function createWalletEventHandlers({
 
     walletEventSeenRef.current = true;
     walletEventAccountRef.current = account;
-    setWalletBusy(false);
+    setConnectionBusy(false);
     setWalletAccount(account);
     setWalletVerified(false);
     setWalletMessage(
@@ -41,7 +41,7 @@ export function createWalletEventHandlers({
 
     if (!isTargetChain) {
       walletAttemptRef.current += 1;
-      setWalletBusy(false);
+      setConnectionBusy(false);
     }
 
     setWalletVerified(false);

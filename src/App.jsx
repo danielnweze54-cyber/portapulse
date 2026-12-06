@@ -140,7 +140,8 @@ export default function App() {
   const [webhookSaved, setWebhookSaved] = useState(false);
   const [walletAccount, setWalletAccount] = useState(null);
   const [walletVerified, setWalletVerified] = useState(false);
-  const [walletBusy, setWalletBusy] = useState(false);
+  const [connectionBusy, setConnectionBusy] = useState(false);
+  const [transactionBusy, setTransactionBusy] = useState(false);
   const [walletMessage, setWalletMessage] = useState("");
   const walletAttemptRef = useRef(0);
   const walletEventAccountRef = useRef(null);
@@ -178,7 +179,7 @@ export default function App() {
         targetChainId: PORTALDOT_TESTNET.chainId,
         setWalletAccount,
         setWalletVerified,
-        setWalletBusy,
+        setConnectionBusy,
         setWalletMessage,
       });
 
@@ -353,7 +354,7 @@ export default function App() {
       targetChainId: PORTALDOT_TESTNET.chainId,
       setWalletAccount,
       setWalletVerified,
-      setWalletBusy,
+      setConnectionBusy,
       setWalletMessage,
     });
 
@@ -370,7 +371,7 @@ export default function App() {
       return;
     }
 
-    setWalletBusy(true);
+    setTransactionBusy(true);
     try {
       const deployment = await deployProofContract(
         wallet,
@@ -400,7 +401,7 @@ export default function App() {
     } catch (error) {
       setWalletMessage(error instanceof Error ? error.message : String(error));
     } finally {
-      setWalletBusy(false);
+      setTransactionBusy(false);
     }
   };
 
@@ -425,7 +426,7 @@ export default function App() {
       return;
     }
 
-    setWalletBusy(true);
+    setTransactionBusy(true);
     try {
       const hash = await sendProofTransaction(
         wallet,
@@ -450,7 +451,7 @@ export default function App() {
     } catch (error) {
       setWalletMessage(error instanceof Error ? error.message : String(error));
     } finally {
-      setWalletBusy(false);
+      setTransactionBusy(false);
     }
   };
 
@@ -751,10 +752,10 @@ export default function App() {
             </div>
             <button
               onClick={handleConnectWallet}
-              disabled={walletBusy}
+              disabled={connectionBusy || transactionBusy}
               className="shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 text-[#00E599] border border-emerald-500/30 text-xs font-semibold px-4 py-2 rounded-lg transition disabled:opacity-50"
             >
-              {walletBusy
+              {connectionBusy
                 ? "Connecting…"
                 : walletVerified && walletAccount
                   ? `${walletAccount.slice(0, 6)}…${walletAccount.slice(-4)} ✓`
@@ -786,7 +787,7 @@ export default function App() {
             <button
               onClick={handleDeployProof}
               disabled={
-                walletBusy ||
+                connectionBusy || transactionBusy ||
                 !walletAccount ||
                 !walletVerified ||
                 Boolean(proof?.contractAddress)
@@ -803,7 +804,7 @@ export default function App() {
             <button
               onClick={handleSendProof}
               disabled={
-                walletBusy ||
+                connectionBusy || transactionBusy ||
                 !walletAccount ||
                 !walletVerified ||
                 !proof?.contractAddress ||

@@ -8,7 +8,7 @@ export function createWalletConnectionHandler({
   targetChainId,
   setWalletAccount,
   setWalletVerified,
-  setWalletBusy,
+  setConnectionBusy,
   setWalletMessage,
 }) {
   return async function handleConnectWallet() {
@@ -20,7 +20,7 @@ export function createWalletConnectionHandler({
 
     const wallet = getInjectedWallet();
     if (!wallet) {
-      setWalletBusy(false);
+      setConnectionBusy(false);
       setWalletAccount(null);
       setWalletMessage(
         "No injected EVM wallet was found. Install or unlock MetaMask, then retry.",
@@ -28,7 +28,7 @@ export function createWalletConnectionHandler({
       return;
     }
 
-    setWalletBusy(true);
+    setConnectionBusy(true);
     const accountEventVersion = walletAccountEventRef.current;
     let approvedEventVersion = accountEventVersion;
 
@@ -62,7 +62,7 @@ export function createWalletConnectionHandler({
       ) {
         throw new Error("The active wallet account changed. Please reconnect.");
       }
-      setWalletBusy(true);
+      setConnectionBusy(true);
 
       await ensurePortaldotTestnet(wallet);
       if (!isCurrentAttempt()) return;
@@ -116,7 +116,7 @@ export function createWalletConnectionHandler({
       setWalletMessage(error instanceof Error ? error.message : String(error));
     } finally {
       if (isCurrentAttempt()) {
-        setWalletBusy(false);
+        setConnectionBusy(false);
       }
     }
   };

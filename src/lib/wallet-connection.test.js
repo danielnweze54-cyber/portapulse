@@ -56,8 +56,8 @@ function setup({ ensureNetwork = async () => {}, onAccountsRequest } = {}) {
     setWalletVerified: (value) => {
       state.verified = value;
     },
-    setWalletBusy: (value) => {
-      state.busy = value;
+    setConnectionBusy: (value) => {
+      state.connectionBusy = value;
     },
     setWalletMessage: (value) => {
       state.message = value;
@@ -88,14 +88,14 @@ test("does not verify account A if the account changes to B during network verif
   app.walletEventAccountRef.current = ACCOUNT_B;
   app.state.account = ACCOUNT_B;
   app.state.verified = false;
-  app.state.busy = false;
+  app.state.connectionBusy = false;
 
   gate.resolve();
   await connection;
 
   assert.equal(app.state.account, ACCOUNT_B);
   assert.equal(app.state.verified, false);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
 
 test("does not restore account A after the wallet disconnects during verification", async () => {
@@ -110,14 +110,14 @@ test("does not restore account A after the wallet disconnects during verificatio
   app.walletEventAccountRef.current = null;
   app.state.account = null;
   app.state.verified = false;
-  app.state.busy = false;
+  app.state.connectionBusy = false;
 
   gate.resolve();
   await connection;
 
   assert.equal(app.state.account, null);
   assert.equal(app.state.verified, false);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
 
 test("accepts the matching accountsChanged event during initial wallet approval", async () => {
@@ -133,7 +133,7 @@ test("accepts the matching accountsChanged event during initial wallet approval"
 
   assert.equal(app.state.account, ACCOUNT_A);
   assert.equal(app.state.verified, true);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
 
 test("does not let an older connection attempt overwrite a newer successful attempt", async () => {
@@ -165,7 +165,7 @@ test("does not let an older connection attempt overwrite a newer successful atte
 
   assert.equal(app.state.account, ACCOUNT_A);
   assert.equal(app.state.verified, true);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
 
 test("completes verification after a normal network switch", async () => {
@@ -179,7 +179,7 @@ test("completes verification after a normal network switch", async () => {
 
   assert.equal(app.state.account, ACCOUNT_A);
   assert.equal(app.state.verified, true);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
   assert.match(app.state.message, /connected and verified/);
 });
 
@@ -195,14 +195,14 @@ test("does not clear a new account when network verification rejects after an ac
   app.walletEventAccountRef.current = ACCOUNT_B;
   app.state.account = ACCOUNT_B;
   app.state.verified = false;
-  app.state.busy = false;
+  app.state.connectionBusy = false;
 
   gate.reject(new Error("Network verification failed"));
   await connection;
 
   assert.equal(app.state.account, ACCOUNT_B);
   assert.equal(app.state.verified, false);
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
 test("clears busy state when a newer attempt finds no injected wallet", async () => {
   const gate = deferred();
@@ -211,18 +211,18 @@ test("clears busy state when a newer attempt finds no injected wallet", async ()
   const oldConnection = app.handleConnectWallet();
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.equal(app.state.busy, true);
+  assert.equal(app.state.connectionBusy, true);
 
   app.setWalletAvailable(false);
 
   await app.handleConnectWallet();
 
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
   assert.equal(app.state.account, null);
   assert.match(app.state.message, /No injected EVM wallet was found/);
 
   gate.resolve();
   await oldConnection;
 
-  assert.equal(app.state.busy, false);
+  assert.equal(app.state.connectionBusy, false);
 });
